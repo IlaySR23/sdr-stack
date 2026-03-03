@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDR Tech Stack · 2025–2026 Competitive Landscape</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09090b; --surface: #111113; --surface2: #18181b; --border: #27272a;
+    --accent: #e8ff47; --accent2: #ff6b35; --accent3: #38bdf8;
+    --text: #fafafa; --muted: #71717a; --muted2: #52525b;
+    --green: #4ade80; --red: #f87171;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px; line-height: 1.6; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 1000; opacity: 0.4; }
+  header { border-bottom: 1px solid var(--border); padding: 56px 48px 40px; position: relative; overflow: hidden; }
+  header::after { content: 'SDR STACK'; position: absolute; right: -20px; top: 50%; transform: translateY(-50%); font-family: 'Syne', sans-serif; font-size: 120px; font-weight: 800; color: transparent; -webkit-text-stroke: 1px var(--border); pointer-events: none; letter-spacing: -4px; white-space: nowrap; }
+  .header-tag { font-size: 10px; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .header-tag::before { content: ''; display: inline-block; width: 20px; height: 1px; background: var(--accent); }
+  h1 { font-family: 'Syne', sans-serif; font-size: clamp(32px, 5vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -2px; max-width: 600px; }
+  h1 span { color: var(--accent); }
+  .header-meta { display: flex; gap: 32px; margin-top: 24px; flex-wrap: wrap; }
+  .meta-item { color: var(--muted); font-size: 11px; }
+  .meta-item strong { color: var(--text); font-weight: 500; }
+  .nav { padding: 0 48px; border-bottom: 1px solid var(--border); display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn { padding: 14px 20px; background: none; border: none; color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.1em; cursor: pointer; text-transform: uppercase; white-space: nowrap; border-bottom: 2px solid transparent; transition: all 0.2s; position: relative; top: 1px; }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .main { padding: 0 48px 80px; }
+  .section { display: none; padding-top: 40px; }
+  .section.active { display: block; }
+  .section-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .section-subtitle { color: var(--muted); font-size: 12px; margin-top: 4px; max-width: 500px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 40px; }
+  .stat-card { background: var(--surface); padding: 24px; transition: background 0.2s; }
+  .stat-card:hover { background: var(--surface2); }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; color: var(--accent); letter-spacing: -1px; line-height: 1; }
+  .stat-label { color: var(--muted); font-size: 11px; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .categories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .cat-card { background: var(--surface); padding: 28px; cursor: pointer; transition: background 0.2s; position: relative; overflow: hidden; }
+  .cat-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--cat-color, var(--accent)); transform: scaleY(0); transition: transform 0.2s; transform-origin: bottom; }
+  .cat-card:hover { background: var(--surface2); }
+  .cat-card:hover::before { transform: scaleY(1); }
+  .cat-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .cat-name { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; }
+  .cat-count { font-size: 10px; color: var(--muted); background: var(--surface2); padding: 3px 8px; border: 1px solid var(--border); }
+  .cat-desc { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+  .cat-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tool-chip { font-size: 10px; padding: 3px 8px; border: 1px solid var(--border); color: var(--muted); transition: all 0.15s; }
+  .tool-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .cat-cost { font-size: 11px; color: var(--muted2); margin-top: 12px; }
+  .cat-cost span { color: var(--accent2); }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+  .filter-btn { padding: 6px 14px; background: none; border: 1px solid var(--border); color: var(--muted); font-family: 'DM Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; cursor: pointer; transition: all 0.15s; }
+  .filter-btn:hover, .filter-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .search-input { padding: 6px 14px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: 'DM Mono', monospace; font-size: 11px; outline: none; width: 220px; transition: border-color 0.15s; }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted2); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--surface2); }
+  th { padding: 12px 16px; text-align: left; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 12px; }
+  tr:hover td { background: var(--surface2); }
+  .tool-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; }
+  .badge { display: inline-block; padding: 2px 8px; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid; }
+  .badge-smb { border-color: #60a5fa; color: #60a5fa; }
+  .badge-mid { border-color: #a78bfa; color: #a78bfa; }
+  .badge-ent { border-color: var(--accent2); color: var(--accent2); }
+  .badge-all { border-color: var(--accent); color: var(--accent); }
+  .stars { color: var(--accent); letter-spacing: -2px; }
+  .price-tag { color: var(--accent3); font-size: 11px; }
+  .strength-pill { display: inline-block; padding: 2px 7px; background: rgba(232,255,71,0.08); border: 1px solid rgba(232,255,71,0.2); color: var(--accent); font-size: 9px; margin: 2px; }
+  .hidden { display: none !important; }
+  .trends-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 40px; }
+  .trend-card { background: var(--surface); padding: 28px; transition: background 0.2s; }
+  .trend-card:hover { background: var(--surface2); }
+  .trend-num { font-family: 'Syne', sans-serif; font-size: 48px; font-weight: 800; color: var(--border); line-height: 1; margin-bottom: 8px; }
+  .trend-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .trend-title span { color: var(--accent); }
+  .trend-body { color: var(--muted); font-size: 12px; line-height: 1.7; }
+  .stack-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  @media (max-width: 768px) { .stack-layout { grid-template-columns: 1fr; } }
+  .stack-left, .stack-right { background: var(--surface); padding: 28px; }
+  .stack-size-btns { display: flex; gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 24px; }
+  .size-btn { flex: 1; padding: 10px; background: var(--surface); border: none; color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.15s; }
+  .size-btn.active { background: var(--accent); color: var(--bg); font-weight: 500; }
+  .stack-tier { margin-bottom: 20px; border: 1px solid var(--border); }
+  .stack-tier-header { padding: 10px 14px; background: var(--surface2); font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); display: flex; justify-content: space-between; }
+  .stack-tier-body { padding: 14px; }
+  .stack-tool-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .stack-tool-row:last-child { border-bottom: none; }
+  .stack-tool-name { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; }
+  .stack-tool-price { color: var(--accent3); font-size: 11px; }
+  .total-bar { background: var(--surface2); border: 1px solid var(--border); padding: 20px; margin-top: 16px; }
+  .total-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); margin-bottom: 6px; }
+  .total-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--accent); }
+  .total-note { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  .stack-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+  .win-badge { display: inline-block; padding: 3px 10px; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; }
+  .win { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3); color: var(--green); }
+  .risk { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); color: var(--red); }
+  .insight-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12px; align-items: center; gap: 16px; }
+  .insight-row:last-child { border-bottom: none; }
+  .insight-label { color: var(--muted); }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .section.active > * { animation: fadeUp 0.35s ease both; }
+  .section.active > *:nth-child(2) { animation-delay: 0.05s; }
+  .section.active > *:nth-child(3) { animation-delay: 0.1s; }
+  .footer { border-top: 1px solid var(--border); padding: 20px 48px; display: flex; justify-content: space-between; align-items: center; color: var(--muted2); font-size: 11px; flex-wrap: wrap; gap: 8px; }
+  .footer span { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">Competitive Intelligence Report</div>
+  <h1>SDR Tech Stack<br><span>2025–2026</span></h1>
+  <div class="header-meta">
+    <div class="meta-item">Updated <strong>March 2026</strong></div>
+    <div class="meta-item"><strong>8</strong> categories</div>
+    <div class="meta-item"><strong>40+</strong> tools analyzed</div>
+    <div class="meta-item">Cost range <strong>$150 – $25K+/yr per SDR</strong></div>
+  </div>
+</header>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('overview', this)">Overview</button>
+  <button class="nav-btn" onclick="showSection('mytake', this)">My Take</button>
+  <button class="nav-btn" onclick="showSection('inout', this)">Inbound vs Outbound</button>
+  <button class="nav-btn" onclick="showSection('categories', this)">Categories</button>
+  <button class="nav-btn" onclick="showSection('tools', this)">Tool Comparison</button>
+  <button class="nav-btn" onclick="showSection('stacks', this)">Stack Builder</button>
+  <button class="nav-btn" onclick="showSection('trends', this)">Trends</button>
+</nav>
+
+<div class="main">
+
+  <!-- OVERVIEW -->
+  <div id="overview" class="section active">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Market Snapshot</div>
+        <div class="section-subtitle">The SDR tool market has consolidated around AI-native platforms, while point solutions remain dominant in specialist categories.</div>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-value">8</div><div class="stat-label">Stack Categories</div></div>
+      <div class="stat-card"><div class="stat-value">$150–$2K</div><div class="stat-label">Monthly Cost / SDR (by stack)</div></div>
+      <div class="stat-card"><div class="stat-value">12–15</div><div class="stat-label">Avg Tools in Use</div></div>
+      <div class="stat-card"><div class="stat-value">21×</div><div class="stat-label">Faster qualification (5-min response)¹</div></div>
+      <div class="stat-card"><div class="stat-value">287%</div><div class="stat-label">Multichannel vs single-channel lift²</div></div>
+      <div class="stat-card"><div class="stat-value">$139K</div><div class="stat-label">True annual cost of one human SDR³</div></div>
+    </div>
+    <div class="section-header" style="margin-top: 24px;">
+      <div>
+        <div class="section-title">The 8 Stack Layers</div>
+        <div class="section-subtitle">Every SDR team operates across these categories regardless of size. Click to explore.</div>
+      </div>
+    </div>
+    <div class="categories-grid">
+      <div class="cat-card" style="--cat-color:#e8ff47">
+        <div class="cat-header"><div class="cat-name">01 · CRM</div><div class="cat-count">Core</div></div>
+        <div class="cat-desc">The system of record. Manages pipeline, contact history, and deal progression across the org.</div>
+        <div class="cat-tools"><span class="tool-chip">Salesforce</span><span class="tool-chip">HubSpot</span><span class="tool-chip">Pipedrive</span><span class="tool-chip">Close</span></div>
+        <div class="cat-cost">Starting at <span>$20/user/mo</span> → enterprise custom</div>
+      </div>
+      <div class="cat-card" style="--cat-color:#38bdf8">
+        <div class="cat-header"><div class="cat-name">02 · Prospecting & Data</div><div class="cat-count">High Spend</div></div>
+        <div class="cat-desc">Contact databases and enrichment tools. Identify, verify, and qualify leads before outreach.</div>
+        <div class="cat-tools"><span class="tool-chip">ZoomInfo</span><span class="tool-chip">Apollo.io</span><span class="tool-chip">Clay</span><span class="tool-chip">Cognism</span><span class="tool-chip">Lusha</span></div>
+        <div class="cat-cost">Apollo free → <span>$149/user/mo</span> · ZoomInfo from <span>$15K/yr</span></div>
+      </div>
+      <div class="cat-card" style="--cat-color:#a78bfa">
+        <div class="cat-header"><div class="cat-name">03 · Sales Engagement</div><div class="cat-count">Core</div></div>
+        <div class="cat-desc">Sequence and automate multi-channel outreach (email, LinkedIn, phone) with analytics.</div>
+        <div class="cat-tools"><span class="tool-chip">Outreach</span><span class="tool-chip">Salesloft</span><span class="tool-chip">Reply.io</span><span class="tool-chip">Instantly</span><span class="tool-chip">Lemlist</span></div>
+        <div class="cat-cost">Starting at <span>$39–$49/user/mo</span></div>
+      </div>
+      <div class="cat-card" style="--cat-color:#ff6b35">
+        <div class="cat-header"><div class="cat-name">04 · Dialers</div><div class="cat-count">Optional</div></div>
+        <div class="cat-desc">Power dialers and AI-assisted call tools. Essential for phone-heavy outbound motions.</div>
+        <div class="cat-tools"><span class="tool-chip">Aircall</span><span class="tool-chip">Orum</span><span class="tool-chip">Dialpad</span><span class="tool-chip">PhoneBurner</span></div>
+        <div class="cat-cost">From <span>$30/user/mo</span> for basic → custom enterprise</div>
+      </div>
+      <div class="cat-card" style="--cat-color:#4ade80">
+        <div class="cat-header"><div class="cat-name">05 · Intent Data</div><div class="cat-count">High ROI</div></div>
+        <div class="cat-desc">Identify accounts actively researching solutions. Turns outreach from cold to warm.</div>
+        <div class="cat-tools"><span class="tool-chip">6sense</span><span class="tool-chip">Demandbase</span><span class="tool-chip">Bombora</span><span class="tool-chip">ZoomInfo Intent</span></div>
+        <div class="cat-cost">6sense median <span>$55K/yr</span> · enterprise up to <span>$130K+</span></div>
+      </div>
+      <div class="cat-card" style="--cat-color:#f472b6">
+        <div class="cat-header"><div class="cat-name">06 · LinkedIn Tools</div><div class="cat-count">Essential</div></div>
+        <div class="cat-desc">Prospecting and engagement on the world's largest professional network.</div>
+        <div class="cat-tools"><span class="tool-chip">Sales Navigator</span><span class="tool-chip">Dripify</span><span class="tool-chip">folkX</span></div>
+        <div class="cat-cost">Sales Navigator from <span>$99.99/user/mo</span></div>
+      </div>
+      <div class="cat-card" style="--cat-color:#fbbf24">
+        <div class="cat-header"><div class="cat-name">07 · Conversation Intel</div><div class="cat-count">Coaching</div></div>
+        <div class="cat-desc">Record, transcribe and analyze calls to improve rep performance and extract deal insights.</div>
+        <div class="cat-tools"><span class="tool-chip">Gong</span><span class="tool-chip">Chorus</span><span class="tool-chip">Dialpad AI</span></div>
+        <div class="cat-cost">Gong from <span>$1,600/user/yr</span> + $5–50K platform fee</div>
+      </div>
+      <div class="cat-card" style="--cat-color:#e8ff47">
+        <div class="cat-header"><div class="cat-name">08 · AI SDR Platforms</div><div class="cat-count">Emerging</div></div>
+        <div class="cat-desc">Autonomous agents replacing multiple stack layers. Fastest-growing category 2025–2026.</div>
+        <div class="cat-tools"><span class="tool-chip">Artisan (Ava)</span><span class="tool-chip">11x</span><span class="tool-chip">AiSDR</span><span class="tool-chip">Persana</span></div>
+        <div class="cat-cost">AiSDR from <span>$750/mo</span> vs <span>$139K/yr</span> for a human SDR³</div>
+      </div>
+    </div>
+    <div style="margin-top: 16px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); font-size: 10px; color: var(--muted2); line-height: 2;">
+      ¹ MIT & InsideSales.com Lead Response Management Study · ² SalesSo.com Outbound SDR Statistics 2025 · ³ The Bridge Group SDR Metrics Report + AiSDR cost analysis
+    </div>
+  </div>
+
+  <!-- MY TAKE -->
+  <div id="mytake" class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">My Take</div>
+        <div class="section-subtitle">A personal perspective on the SDR world — why it matters, what it demands, and why I chose it.</div>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 1px;">
+      <div style="background: var(--surface); padding: 36px; grid-column: 1 / -1; position: relative; overflow: hidden;">
+        <div style="position: absolute; right: 32px; top: 24px; font-family: Syne, sans-serif; font-size: 80px; font-weight: 800; color: transparent; -webkit-text-stroke: 1px var(--border); line-height: 1; pointer-events: none;">"</div>
+        <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 20px;">What is an SDR — really?</div>
+        <div style="font-family: Syne, sans-serif; font-size: 20px; font-weight: 700; line-height: 1.5; max-width: 700px; margin-bottom: 16px;">An SDR's primary objective is not to close a sale — it's to open the right conversation. To identify a potential fit, establish credibility, and create a genuine reason for a prospect to take the next step with someone who can go deeper.</div>
+        <div style="color: var(--muted); font-size: 12px; line-height: 1.8; max-width: 680px;">The SDR is the first professional touchpoint between a company and a potential customer. That first impression carries significant weight — not because it requires the most technical knowledge, but because it sets the tone for everything that follows. Done well, it requires emotional intelligence, situational awareness, product understanding, and a genuine interest in the person on the other side of the conversation. The title may be entry-level. The craft is not.</div>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 1px;">
+      <div style="background: var(--surface); padding: 36px;">
+        <div style="font-size: 10px; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 16px;">Why high-tech SaaS specifically</div>
+        <div style="font-family: Syne, sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 14px; line-height: 1.4;">The deal should be a byproduct — not the goal.</div>
+        <div style="color: var(--muted); font-size: 12px; line-height: 1.8;">My path to this industry came through experience in a sales-driven contractor role — one that required consistently hitting volume targets and maintaining average selling prices to retain lead flow. I delivered. But I also noticed a tension that grew harder to ignore over time: the pressure to perform occasionally pulled toward tactics that prioritized the number over the customer's actual need.<br><br>I committed early to a personal standard — never misrepresent a product, never manufacture urgency that doesn't exist, never compromise transparency to force a close. That standard sometimes cost deals. I was comfortable with that trade-off.<br><br>Reflecting on that experience pointed me clearly toward high-tech SaaS. When a product genuinely improves how a business operates — reducing cost, increasing efficiency, solving a real and documented problem — the ethical tension largely disappears. <span style="color: var(--accent);">The deal becomes a natural outcome of that conversation.</span></div>
+      </div>
+      <div style="background: var(--surface); padding: 36px;">
+        <div style="font-size: 10px; color: var(--accent3); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 16px;">How I want to show up</div>
+        <div style="font-family: Syne, sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 14px; line-height: 1.4;">Respected. Not sold to.</div>
+        <div style="color: var(--muted); font-size: 12px; line-height: 1.8;">The clearest measure of success in any prospect interaction, for me, is how the other person feels when it ends. Not whether I ticked a box in a sequence — but whether they felt their time was respected, their situation was understood, and the conversation was worth having.<br><br>I want a prospect to walk away feeling they spoke with someone who was genuinely trying to bring them something relevant and valuable — not someone running through a script. If there's a clear fit, the next step should feel obvious to both parties. If there isn't, honesty about that is more valuable than a meeting that goes nowhere.<br><br>I am naturally sociable, emotionally aware, and genuinely curious about how businesses operate and what challenges they face. <span style="color: var(--accent);">Those qualities are not things that can be learned from a sales playbook alone. They are the foundation that makes every other skill in this role more effective.</span></div>
+      </div>
+    </div>
+    <div style="background: var(--surface); border: 1px solid var(--border); padding: 36px; margin-bottom: 1px;">
+      <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 16px;">Why preparation matters</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; flex-wrap: wrap;">
+        <div>
+          <div style="font-family: Syne, sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 14px; line-height: 1.4;">The barrier to entry is low. The bar for excellence is not.</div>
+          <div style="color: var(--muted); font-size: 12px; line-height: 1.8;">SDR is not a role that requires years of specialized training to enter. Many capable people can step into it. That accessibility, however, is precisely what makes deliberate preparation such a meaningful differentiator.<br><br>The candidates who stand out are not simply those who show up — they are the ones who arrive already thinking like someone who has been in the role for months. Who understand the tools before their first day. Who have studied the market, the buyers, and the competitive landscape before their first call.<br><br>This project is a direct expression of that approach. Every hour invested here — in research, analysis, and building something real — is preparation that compounds. Into sharper conversations, more informed tool choices, and a significantly faster ramp from day one.</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 20px;">What I've invested before day one</div>
+          <div class="insight-row"><span>Salesforce Trailhead</span><span style="color: var(--accent); font-size: 11px;">10,000+ points</span></div>
+          <div class="insight-row"><span>SDR tool research</span><span style="color: var(--accent); font-size: 11px;">40+ tools analyzed</span></div>
+          <div class="insight-row"><span>Job description analysis</span><span style="color: var(--accent); font-size: 11px;">6 high-tech SaaS companies</span></div>
+          <div class="insight-row"><span>Live inbound simulation</span><span style="color: var(--accent); font-size: 11px;">Completed</span></div>
+          <div class="insight-row"><span>Lion's Den assignment</span><span style="color: var(--accent); font-size: 11px;">Completed</span></div>
+          <div class="insight-row"><span>This project</span><span style="color: var(--accent); font-size: 11px;">Built with AI · Still learning</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="background: var(--surface2); border: 1px solid var(--border); padding: 24px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+      <div style="font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.15em;">Built using</div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <span class="tool-chip" style="border-color: var(--accent); color: var(--accent);">Claude AI</span>
+        <span class="tool-chip">Anthropic AI Fluency Course</span>
+        <span class="tool-chip">Salesforce Trailhead</span>
+        <span class="tool-chip">Primary JD Research</span>
+        <span class="tool-chip">Independent Study</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INBOUND VS OUTBOUND -->
+  <div id="inout" class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Inbound vs Outbound</div>
+        <div class="section-subtitle">Two fundamentally different motions — different mindsets, different tools, different cadences. Understanding both is what separates a good SDR from a great one.</div>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 1px;">
+      <div style="background: var(--surface); padding: 32px; border-left: 3px solid var(--accent3);">
+        <div style="font-size: 10px; color: var(--accent3); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 12px;">Inbound SDR</div>
+        <div style="font-family: Syne, sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 16px;">The prospect already raised their hand.</div>
+        <div style="color: var(--muted); font-size: 12px; line-height: 1.8; margin-bottom: 20px;">Inbound SDRs respond to leads who have already shown interest — filled out a form, downloaded content, attended a webinar, or requested a demo. The prospect knows who you are. Your job is to respond fast, qualify genuinely, and guide them to the right next step before they lose interest or go to a competitor.<br><br>The conversation tone is fundamentally warmer. You're not creating curiosity from scratch — you're building on existing interest. The skill here is <span style="color: var(--accent3);">speed, qualification accuracy, and consultative listening</span>.</div>
+        <div style="font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px;">What matters most</div>
+        <div class="insight-row"><span style="color: var(--text);">Response time</span><span style="color: var(--accent3); font-size: 11px;">Under 5 mins = 21× higher qualification¹</span></div>
+        <div class="insight-row"><span style="color: var(--text);">Inbound conversion rate</span><span style="color: var(--accent3); font-size: 11px;">15–25% MQL to meeting²</span></div>
+        <div class="insight-row"><span style="color: var(--text);">Lead qualification</span><span style="color: var(--accent3); font-size: 11px;">BANT / MEDDIC framework</span></div>
+        <div class="insight-row"><span style="color: var(--text);">CRM hygiene</span><span style="color: var(--accent3); font-size: 11px;">Every interaction logged</span></div>
+        <div class="insight-row"><span style="color: var(--text);">Meetings booked</span><span style="color: var(--accent3); font-size: 11px;">Inbound SDRs avg 20–25/month²</span></div>
+        <div class="insight-row"><span style="color: var(--text);">Tone</span><span style="color: var(--accent3); font-size: 11px;">Consultative, not pitchy</span></div>
+        <div style="margin-top: 16px; padding: 10px 12px; background: var(--surface2); border: 1px solid var(--border); font-size: 10px; color: var(--muted2); line-height: 1.6;">¹ MIT & InsideSales.com Lead Response Management Study — 15,000+ leads, 100,000+ call attempts<br>² SDR Meeting Benchmarks 2026, TamToTarget.com</div>
+      </div>
+      <div style="background: var(--surface); padding: 32px; border-left: 3px solid var(--accent2);">
+        <div style="font-size: 10px; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 12px;">Outbound SDR</div>
+        <div style="font-family: Syne, sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 16px;">You're creating the conversation from scratch.</div>
+        <div style="color: var(--muted); font-size: 12px; line-height: 1.8; margin-bottom: 20px;">Outbound SDRs prospect into cold accounts. No prior interest, no warm signal. They identify potential buyers, research their context, and reach out with a reason that's relevant enough to earn a response. Done badly, it's spam. Done well, it feels like the prospect was waiting for your call.<br><br>The difference between an annoying outbound rep and an excellent one isn't aggression — it's <span style="color: var(--accent2);">relevance and timing</span>. Signal-based outreach is what separates noise from value.</div>
+        <div style="font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px;">What matters most</div>
+        <div class="insight-row"><span style="color: var(--text);">Prospect research</span><span style="color: var(--accent2); font-size: 11px;">Relevance before volume</span></div>
+        <div class="insight-row"><span style="color: var(--text);">Outbound conversion rate</span><span style="color: var(--accent2); font-size: 11px;">1–3% cold prospect to meeting²</span></div>
+        <div class="insight-row"><span style="color: var(--text);">Multi-channel engagement</span><span style="color: var(--accent2); font-size: 11px;">287% lift vs single-channel³</span></div>
+        <div class="insight-row"><span style="color: var(--text);">Meetings booked</span><span style="color: var(--accent2); font-size: 11px;">Outbound SDRs avg 12–15/month⁴</span></div>
+        <div class="insight-row"><span style="color: var(--text);">Intent signals</span><span style="color: var(--accent2); font-size: 11px;">Right time = right message</span></div>
+        <div class="insight-row"><span style="color: var(--text);">Cold call connect rate</span><span style="color: var(--accent2); font-size: 11px;">3–10% industry average⁴</span></div>
+        <div style="margin-top: 16px; padding: 10px 12px; background: var(--surface2); border: 1px solid var(--border); font-size: 10px; color: var(--muted2); line-height: 1.6;">³ SalesSo.com Outbound SDR Statistics 2025 — multichannel vs single-channel engagement<br>⁴ Optifai Pipeline Study 2026, N=939 B2B SaaS companies</div>
+      </div>
+    </div>
+    <div style="background: var(--surface); border: 1px solid var(--border); padding: 32px; margin-bottom: 1px;">
+      <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 20px;">Tool stack by motion</div>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead><tr style="background: var(--surface2);">
+            <th style="padding: 12px 16px; text-align: left; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border);">Stack Layer</th>
+            <th style="padding: 12px 16px; text-align: left; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent3); border-bottom: 1px solid var(--border);">Inbound Priority</th>
+            <th style="padding: 12px 16px; text-align: left; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent2); border-bottom: 1px solid var(--border);">Outbound Priority</th>
+            <th style="padding: 12px 16px; text-align: left; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border);">Why it differs</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); font-family: Syne, sans-serif; font-weight: 600;">CRM</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--accent3);">Critical — speed routing</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--accent2);">Critical — activity tracking</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px;">Inbound needs instant lead assignment; outbound needs pipeline visibility</td></tr>
+            <tr><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); font-family: Syne, sans-serif; font-weight: 600;">Prospecting Data</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--accent3);">Low — lead already exists</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--accent2);">Essential — Apollo / ZoomInfo</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px;">Outbound SDRs live in prospecting tools; inbound SDRs just enrich existing leads</td></tr>
+            <tr><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); font-family: Syne, sans-serif; font-weight: 600;">Engagement / Sequencing</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--accent3);">Medium — follow-up flows</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--accent2);">Core — multi-touch cadences</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px;">Outbound: 8–12 touches across multiple channels¹; inbound: 6–8 touches over 7–14 days²</td></tr>
+            <tr><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); font-family: Syne, sans-serif; font-weight: 600;">Intent Data</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--accent3);">Low — intent already shown</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--accent2);">High ROI — 6sense / Bombora</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px;">Intent data creates the warm signal outbound lacks by default</td></tr>
+            <tr><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); font-family: Syne, sans-serif; font-weight: 600;">Dialer</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--accent3);">Medium — qualify fast</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--accent2);">High — parallel dialing</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px;">Outbound needs volume dialing; inbound needs quality call recording</td></tr>
+            <tr><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); font-family: Syne, sans-serif; font-weight: 600;">Conversation Intel</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--accent3);">High — call quality matters</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--accent2);">High — coaching at scale</td><td style="padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px;">Both benefit — Gong helps inbound qualify better, outbound pitch sharper</td></tr>
+            <tr><td style="padding: 14px 16px; font-family: Syne, sans-serif; font-weight: 600;">LinkedIn Tools</td><td style="padding: 14px 16px; color: var(--accent3);">Low — lead already engaged</td><td style="padding: 14px 16px; color: var(--accent2);">Essential — Sales Navigator</td><td style="padding: 14px 16px; color: var(--muted); font-size: 12px;">LinkedIn is primarily a prospecting and outreach channel — core to outbound motion</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border);">
+      <div style="background: var(--surface); padding: 28px;">
+        <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 16px;">The blended reality</div>
+        <div style="font-family: Syne, sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 12px;">Most high-tech SaaS roles require both.</div>
+        <div style="color: var(--muted); font-size: 12px; line-height: 1.8;">Looking at the job descriptions from Monday.com, Cato Networks, Panaya, Tricentis, Atera, and Semperis — almost every role mentions both inbound lead management and outbound prospecting. The split varies: Atera leans inbound, Cato and Semperis lean outbound, Tricentis explicitly mentions both.<br><br>The best SDRs are fluent in both motions. They shift from a warm inbound follow-up in the morning to a cold outbound sequence in the afternoon — adjusting tone, tools, and expectations accordingly.</div>
+      </div>
+      <div style="background: var(--surface); padding: 28px;">
+        <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 16px;">My personal take on the divide</div>
+        <div style="font-family: Syne, sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 12px;">Inbound feels natural. Outbound teaches you everything.</div>
+        <div style="color: var(--muted); font-size: 12px; line-height: 1.8;">I'm naturally more comfortable with inbound — there's an existing signal of interest, and the conversation starts from a place of mutual relevance. But I've come to understand that outbound builds the skills that make inbound great. Learning to create a compelling reason to connect from nothing forces you to understand your ICP deeply, sharpen your messaging, and develop the resilience that separates good SDRs from great ones.</div>
+      </div>
+    </div>
+    <div style="background: var(--surface2); border: 1px solid var(--border); padding: 20px 28px; margin-top: 1px;">
+      <div style="font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 12px;">Sources & References</div>
+      <div style="font-size: 10px; color: var(--muted2); line-height: 2.2;">
+        ¹ <span style="color: var(--muted);">MIT & InsideSales.com Lead Response Management Study</span> — Prof. James Oldroyd. 15,000+ leads, 100,000+ call attempts. Companies responding in under 5 minutes are 21× more likely to qualify a lead vs. waiting 30 minutes.<br>
+        ² <span style="color: var(--muted);">SDR Meeting Benchmarks 2026</span> — TamToTarget.com. Inbound conversion 15–25% MQL to meeting; outbound 1–3%. Inbound avg 20–25 meetings/mo vs 12–15 for outbound.<br>
+        ³ <span style="color: var(--muted);">Outbound SDR Statistics 2025</span> — SalesSo.com. Multichannel engagement 287% higher than single-channel outreach.<br>
+        ⁴ <span style="color: var(--muted);">Optifai Pipeline Study 2026</span> — N=939 B2B SaaS companies. Cold call connect rate 3–10%; outbound SDRs average 12–15 qualified meetings/month.
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div id="categories" class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Category Deep Dive</div>
+        <div class="section-subtitle">Each layer of the stack, its purpose, key players, and typical cost range.</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border);">
+      <div style="background: var(--surface); padding: 28px;">
+        <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
+          <div style="flex: 1; min-width: 240px;">
+            <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 8px;">Category 01</div>
+            <div style="font-family: Syne, sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 10px;">CRM & Pipeline Management</div>
+            <div style="color: var(--muted); font-size: 12px; line-height: 1.7;">The foundation of any SDR stack. Your CRM is the single source of truth for all prospect interactions. Must integrate seamlessly with every other tool. The trend in 2025–2026 is toward CRMs with native AI — HubSpot Breeze Intelligence and Salesforce Einstein are leading here. For Israeli high-tech SaaS companies specifically, Salesforce is the dominant enterprise standard, appearing in nearly every job description.</div>
+          </div>
+          <div style="min-width: 260px;">
+            <div style="font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 12px;">Key Players</div>
+            <div class="insight-row"><span>Salesforce</span><span class="badge badge-ent">Enterprise</span></div>
+            <div class="insight-row"><span>HubSpot Sales Hub</span><span class="badge badge-all">SMB–Mid</span></div>
+            <div class="insight-row"><span>Pipedrive</span><span class="badge badge-smb">SMB</span></div>
+            <div class="insight-row"><span>Close</span><span class="badge badge-smb">Inside Sales</span></div>
+            <div style="margin-top: 14px; padding: 10px; background: var(--surface2); border: 1px solid var(--border);">
+              <div style="font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em;">Recommendation</div>
+              <div style="font-size: 12px; margin-top: 6px;">Under 20 SDRs → <span style="color: var(--accent)">HubSpot</span> · 50+ SDRs → <span style="color: var(--accent)">Salesforce</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="background: var(--surface); padding: 28px;">
+        <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
+          <div style="flex: 1; min-width: 240px;">
+            <div style="font-size: 10px; color: var(--accent3); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 8px;">Category 02</div>
+            <div style="font-family: Syne, sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 10px;">Prospecting & Data Enrichment</div>
+            <div style="color: var(--muted); font-size: 12px; line-height: 1.7;">The most crowded category. Quality of contact data directly impacts deliverability and rep efficiency. ZoomInfo for enterprise (high accuracy, high cost — from $14,995/yr); Apollo for SMB/mid-market (strong value, 275M+ contacts, free → $149/user/mo). Clay has emerged as a power-user favorite for waterfall enrichment — pulling from 75+ data sources at $149–$800/mo.</div>
+          </div>
+          <div style="min-width: 260px;">
+            <div style="font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 12px;">Key Players & Verified Pricing</div>
+            <div class="insight-row"><span>ZoomInfo</span><span class="price-tag">$14,995–$50K+/yr (Vendr)</span></div>
+            <div class="insight-row"><span>Apollo.io</span><span class="price-tag">Free → $149/user/mo</span></div>
+            <div class="insight-row"><span>Clay</span><span class="price-tag">$149–$800/mo</span></div>
+            <div class="insight-row"><span>Cognism</span><span class="price-tag">Custom (EMEA-strong)</span></div>
+            <div class="insight-row"><span>Lusha</span><span class="price-tag">Free → custom</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="background: var(--surface); padding: 28px;">
+        <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
+          <div style="flex: 1; min-width: 240px;">
+            <div style="font-size: 10px; color: #a78bfa; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 8px;">Category 03</div>
+            <div style="font-family: Syne, sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 10px;">Sales Engagement Platforms</div>
+            <div style="color: var(--muted); font-size: 12px; line-height: 1.7;">Sequences, task queues, analytics. Outreach and Salesloft are the enterprise standards (both confirmed in the JDs we analyzed). A generation of leaner tools (Instantly, Lemlist, SmartLead) have taken volume cold email to a new level. The bifurcation: workflow depth vs deliverability cost efficiency.</div>
+          </div>
+          <div style="min-width: 260px;">
+            <div style="font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 12px;">Key Players & Pricing</div>
+            <div class="insight-row"><span>Outreach</span><span class="badge badge-ent">Enterprise — custom</span></div>
+            <div class="insight-row"><span>Salesloft</span><span class="badge badge-ent">Enterprise — custom</span></div>
+            <div class="insight-row"><span>Reply.io</span><span class="price-tag">$49–$89/user/mo</span></div>
+            <div class="insight-row"><span>Instantly</span><span class="price-tag">$37–$358/mo</span></div>
+            <div class="insight-row"><span>Lemlist</span><span class="price-tag">$39–$159/user/mo</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="background: var(--surface); padding: 28px;">
+        <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
+          <div style="flex: 1; min-width: 240px;">
+            <div style="font-size: 10px; color: #4ade80; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 8px;">Category 05</div>
+            <div style="font-family: Syne, sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 10px;">Intent Data & Account Intelligence</div>
+            <div style="color: var(--muted); font-size: 12px; line-height: 1.7;">The highest-ROI investment for mature teams. Signal-based outreach converts significantly better than cold. 6sense median contract is $55,211/yr (Vendr data), with enterprise deals reaching $130K+. Key signals include: content consumption, job changes, funding events, hiring patterns, and competitor reviews.</div>
+          </div>
+          <div style="min-width: 260px;">
+            <div style="font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 12px;">Key Players</div>
+            <div class="insight-row"><span>6sense</span><span class="price-tag">Median $55K/yr (Vendr)</span></div>
+            <div class="insight-row"><span>Demandbase</span><span class="price-tag">Custom enterprise</span></div>
+            <div class="insight-row"><span>Bombora</span><span class="price-tag">Custom</span></div>
+            <div class="insight-row"><span>ZoomInfo Intent</span><span class="price-tag">Add-on to ZI plan</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--surface);padding:28px;"><div style="display:flex;gap:24px;flex-wrap:wrap;"><div style="flex:1;min-width:240px;"><div style="font-size:10px;color:var(--accent2);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:8px;">Category 04</div><div style="font-family:Syne,sans-serif;font-size:20px;font-weight:700;margin-bottom:10px;">Dialers &amp; Calling Tools</div><div style="color:var(--muted);font-size:12px;line-height:1.7;">Essential for phone-heavy outbound motions. The category bifurcates into standard VoIP dialers (Aircall, Dialpad) for CRM-integrated call management, and AI-powered parallel dialers (Orum) for high-volume outbound teams. Cold call connect rates sit at 3–10% industry-wide (Optifai 2026) — parallel dialing tools allow reps to reach 5–8× more prospects per hour vs. manual dialing, making them a mathematical necessity for outbound-heavy roles.</div></div><div style="min-width:260px;"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:12px;">Key Players &amp; Pricing</div><div class="insight-row"><span>Aircall</span><span class="price-tag">$30/user/mo</span></div><div class="insight-row"><span>Dialpad</span><span class="price-tag">$27–35/user/mo</span></div><div class="insight-row"><span>Orum</span><span class="price-tag">Custom (AI parallel dialer)</span></div><div class="insight-row"><span>PhoneBurner</span><span class="price-tag">$127/user/mo</span></div><div style="margin-top:14px;padding:10px;background:var(--surface2);border:1px solid var(--border);"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;">Recommendation</div><div style="font-size:12px;margin-top:6px;">Standard calling: <span style="color:var(--accent)">Aircall</span> &nbsp; High-volume outbound: <span style="color:var(--accent)">Orum</span></div></div></div></div></div>
+      <div style="background:var(--surface);padding:28px;"><div style="display:flex;gap:24px;flex-wrap:wrap;"><div style="flex:1;min-width:240px;"><div style="font-size:10px;color:#f472b6;text-transform:uppercase;letter-spacing:0.15em;margin-bottom:8px;">Category 06</div><div style="font-family:Syne,sans-serif;font-size:20px;font-weight:700;margin-bottom:10px;">LinkedIn Tools</div><div style="color:var(--muted);font-size:12px;line-height:1.7;">The most valuable B2B prospecting channel in 2025–2026. Sales Navigator is non-negotiable at $99.99/month — unlocking advanced search filters, buyer intent signals, and InMail credits. Automation tools like Dripify layer connection campaigns on top, though LinkedIn ToS risk increases with aggressive automation at scale. For Israeli high-tech SaaS targeting US and European markets, Sales Navigator appears in nearly every SDR job description reviewed.</div></div><div style="min-width:260px;"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:12px;">Key Players &amp; Pricing</div><div class="insight-row"><span>Sales Navigator Core</span><span class="price-tag">$99.99/user/mo</span></div><div class="insight-row"><span>Sales Navigator Advanced</span><span class="price-tag">$179.99/user/mo</span></div><div class="insight-row"><span>Dripify</span><span class="price-tag">$59–79/user/mo</span></div><div class="insight-row"><span>folkX</span><span class="price-tag">$29–79/user/mo</span></div><div style="margin-top:14px;padding:10px;background:var(--surface2);border:1px solid var(--border);"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;">Recommendation</div><div style="font-size:12px;margin-top:6px;">Start with <span style="color:var(--accent)">Sales Navigator Core</span> — add automation only after manual process is proven</div></div></div></div></div>
+      <div style="background:var(--surface);padding:28px;"><div style="display:flex;gap:24px;flex-wrap:wrap;"><div style="flex:1;min-width:240px;"><div style="font-size:10px;color:#fbbf24;text-transform:uppercase;letter-spacing:0.15em;margin-bottom:8px;">Category 07</div><div style="font-family:Syne,sans-serif;font-size:20px;font-weight:700;margin-bottom:10px;">Conversation Intelligence</div><div style="color:var(--muted);font-size:12px;line-height:1.7;">Records, transcribes, and analyzes sales calls to improve rep performance and accelerate coaching. Gong is the category leader but underwent a significant pricing restructure in March 2025 — platform fee jumped from $10K to $50K/yr, a 56% effective price increase (Tropic.app, $19B+ in tracked software spend). This is opening space for Fireflies.ai and other alternatives. For SDR teams specifically, conversation intelligence compresses new hire ramp time and surfaces the exact objections and patterns that separate top performers.</div></div><div style="min-width:260px;"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:12px;">Key Players &amp; Verified Pricing</div><div class="insight-row"><span>Gong</span><span class="price-tag">$1,600/user/yr + $5–50K platform</span></div><div class="insight-row"><span>Chorus (ZoomInfo)</span><span class="price-tag">Bundled with ZoomInfo</span></div><div class="insight-row"><span>Fireflies.ai</span><span class="price-tag">Free → $19/user/mo</span></div><div class="insight-row"><span>Dialpad AI</span><span class="price-tag">$27–35/user/mo</span></div><div style="margin-top:14px;padding:10px;background:var(--surface2);border:1px solid var(--border);"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;">Recommendation</div><div style="font-size:12px;margin-top:6px;">Enterprise: <span style="color:var(--accent)">Gong</span> &nbsp; Budget-conscious: <span style="color:var(--accent)">Fireflies.ai</span></div></div></div></div></div>
+      <div style="background:var(--surface);padding:28px;"><div style="display:flex;gap:24px;flex-wrap:wrap;"><div style="flex:1;min-width:240px;"><div style="font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:8px;">Category 08</div><div style="font-family:Syne,sans-serif;font-size:20px;font-weight:700;margin-bottom:10px;">AI SDR Platforms</div><div style="color:var(--muted);font-size:12px;line-height:1.7;">The fastest-growing and most disruptive category of 2025–2026. Autonomous AI agents handle entire top-of-funnel workflows with minimal human input. The economics are compelling: $750–$3K/month vs $139K+/yr for a fully-loaded human SDR (The Bridge Group, 2025). Trade-off: AI converts meetings to pipeline at 15% vs 25% for skilled human reps (SuperAGI). Best current model is hybrid — AI handles volume prospecting, humans handle qualification, nuance, and complex accounts.</div></div><div style="min-width:260px;"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:12px;">Key Players &amp; Pricing</div><div class="insight-row"><span>Artisan (Ava)</span><span class="price-tag">~$2,000+/mo (estimated)</span></div><div class="insight-row"><span>11x (Alice / Jordan)</span><span class="price-tag">Custom enterprise</span></div><div class="insight-row"><span>AiSDR</span><span class="price-tag">$750–$2,000/mo</span></div><div class="insight-row"><span>Persana AI</span><span class="price-tag">$65–$225/mo</span></div><div style="margin-top:14px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--accent2);"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;">Critical requirement</div><div style="font-size:12px;margin-top:6px;">AI SDRs require a well-defined ICP and strong offer. Volume without relevance equals spam reputation damage that compounds over time.</div></div></div></div></div>
+    </div>
+  </div>
+
+  <!-- TOOL COMPARISON TABLE -->
+  <div id="tools" class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Tool Comparison Matrix</div>
+        <div class="section-subtitle">Filter, search, and compare tools across the full SDR stack. Ratings based on aggregated G2, Capterra & Vendr data.</div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <input class="search-input" type="text" placeholder="Search tools..." oninput="filterTable()" id="searchInput">
+      <button class="filter-btn active" onclick="filterCategory('all', this)">All</button>
+      <button class="filter-btn" onclick="filterCategory('crm', this)">CRM</button>
+      <button class="filter-btn" onclick="filterCategory('data', this)">Data</button>
+      <button class="filter-btn" onclick="filterCategory('engagement', this)">Engagement</button>
+      <button class="filter-btn" onclick="filterCategory('ai-sdr', this)">AI SDR</button>
+      <button class="filter-btn" onclick="filterCategory('intent', this)">Intent</button>
+      <button class="filter-btn" onclick="filterCategory('dialer', this)">Dialer</button>
+      <button class="filter-btn" onclick="filterCategory('linkedin', this)">LinkedIn</button>
+    </div>
+    <div class="table-wrap">
+      <table id="toolsTable">
+        <thead><tr>
+          <th>Tool</th><th>Category</th><th>Best For</th><th>Starting Price</th><th>Key Strengths</th><th>Watch Out</th><th>Rating</th>
+        </tr></thead>
+        <tbody>
+          <tr data-cat="crm"><td><div class="tool-name">Salesforce</div></td><td><span style="color:var(--accent)">CRM</span></td><td><span class="badge badge-ent">Enterprise</span></td><td class="price-tag">$165/user/mo</td><td><span class="strength-pill">Ecosystem</span><span class="strength-pill">Integrations</span><span class="strength-pill">Einstein AI</span></td><td style="color:var(--muted)">Cost, complexity</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="crm"><td><div class="tool-name">HubSpot</div></td><td><span style="color:var(--accent)">CRM</span></td><td><span class="badge badge-all">All sizes</span></td><td class="price-tag">Free → $150/user/mo</td><td><span class="strength-pill">Ease of use</span><span class="strength-pill">All-in-one</span><span class="strength-pill">Breeze AI</span></td><td style="color:var(--muted)">Price at scale</td><td><span class="stars">★★★★★</span></td></tr>
+          <tr data-cat="crm"><td><div class="tool-name">Pipedrive</div></td><td><span style="color:var(--accent)">CRM</span></td><td><span class="badge badge-smb">SMB</span></td><td class="price-tag">$14/user/mo</td><td><span class="strength-pill">Visual pipeline</span><span class="strength-pill">Simple</span></td><td style="color:var(--muted)">Limited reporting</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="data"><td><div class="tool-name">ZoomInfo</div></td><td><span style="color:var(--accent3)">Data</span></td><td><span class="badge badge-ent">Enterprise</span></td><td class="price-tag">$14,995+/yr</td><td><span class="strength-pill">Database size</span><span class="strength-pill">Intent data</span><span class="strength-pill">Org charts</span></td><td style="color:var(--muted)">Expensive, rigid contracts</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="data"><td><div class="tool-name">Apollo.io</div></td><td><span style="color:var(--accent3)">Data</span></td><td><span class="badge badge-all">All sizes</span></td><td class="price-tag">Free → $149/user/mo</td><td><span class="strength-pill">Value</span><span class="strength-pill">275M contacts</span><span class="strength-pill">All-in-one</span></td><td style="color:var(--muted)">Credit system complexity</td><td><span class="stars">★★★★★</span></td></tr>
+          <tr data-cat="data"><td><div class="tool-name">Clay</div></td><td><span style="color:var(--accent3)">Data</span></td><td><span class="badge badge-mid">Ops teams</span></td><td class="price-tag">$149–$800/mo</td><td><span class="strength-pill">75+ sources</span><span class="strength-pill">Waterfall</span><span class="strength-pill">AI research</span></td><td style="color:var(--muted)">Learning curve</td><td><span class="stars">★★★★★</span></td></tr>
+          <tr data-cat="data"><td><div class="tool-name">Cognism</div></td><td><span style="color:var(--accent3)">Data</span></td><td><span class="badge badge-mid">EMEA focus</span></td><td class="price-tag">Custom</td><td><span class="strength-pill">EMEA data</span><span class="strength-pill">Compliance</span></td><td style="color:var(--muted)">US data weaker</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="engagement"><td><div class="tool-name">Outreach</div></td><td><span style="color:#a78bfa">Engagement</span></td><td><span class="badge badge-ent">Enterprise</span></td><td class="price-tag">~$100–150/user/mo</td><td><span class="strength-pill">Sequences</span><span class="strength-pill">Analytics</span><span class="strength-pill">AI deal intel</span></td><td style="color:var(--muted)">Expensive, complex setup</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="engagement"><td><div class="tool-name">Salesloft</div></td><td><span style="color:#a78bfa">Engagement</span></td><td><span class="badge badge-ent">Enterprise</span></td><td class="price-tag">Custom</td><td><span class="strength-pill">Rhythm AI</span><span class="strength-pill">Coaching</span><span class="strength-pill">UX</span></td><td style="color:var(--muted)">Enterprise pricing</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="engagement"><td><div class="tool-name">Reply.io</div></td><td><span style="color:#a78bfa">Engagement</span></td><td><span class="badge badge-mid">Mid-market</span></td><td class="price-tag">$49/user/mo</td><td><span class="strength-pill">Multi-channel</span><span class="strength-pill">Jason AI</span></td><td style="color:var(--muted)">Deliverability varies</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="engagement"><td><div class="tool-name">Instantly</div></td><td><span style="color:#a78bfa">Engagement</span></td><td><span class="badge badge-smb">Volume cold email</span></td><td class="price-tag">$37/mo</td><td><span class="strength-pill">Deliverability</span><span class="strength-pill">Inbox rotation</span><span class="strength-pill">Price</span></td><td style="color:var(--muted)">Email-only focus</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="engagement"><td><div class="tool-name">Lemlist</div></td><td><span style="color:#a78bfa">Engagement</span></td><td><span class="badge badge-smb">SMB–Mid</span></td><td class="price-tag">$39/user/mo</td><td><span class="strength-pill">Personalization</span><span class="strength-pill">Video/image</span><span class="strength-pill">LinkedIn auto</span></td><td style="color:var(--muted)">Learning curve</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="ai-sdr"><td><div class="tool-name">Artisan (Ava)</div></td><td><span style="color:var(--accent2)">AI SDR</span></td><td><span class="badge badge-mid">Series A–C</span></td><td class="price-tag">~$2,000+/mo (est.)</td><td><span class="strength-pill">300M+ contacts</span><span class="strength-pill">Autopilot</span><span class="strength-pill">Full workflow</span></td><td style="color:var(--muted)">Less nuance control</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="ai-sdr"><td><div class="tool-name">11x (Alice/Jordan)</div></td><td><span style="color:var(--accent2)">AI SDR</span></td><td><span class="badge badge-mid">Mid-market</span></td><td class="price-tag">Custom (enterprise)</td><td><span class="strength-pill">Autonomous agents</span><span class="strength-pill">Phone + email</span></td><td style="color:var(--muted)">Complex setup, high cost</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="ai-sdr"><td><div class="tool-name">AiSDR</div></td><td><span style="color:var(--accent2)">AI SDR</span></td><td><span class="badge badge-mid">SMB–Mid</span></td><td class="price-tag">$750–$2,000/mo</td><td><span class="strength-pill">Transparent pricing</span><span class="strength-pill">700M contacts</span><span class="strength-pill">Fast setup</span></td><td style="color:var(--muted)">Less volume than 11x</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="intent"><td><div class="tool-name">6sense</div></td><td><span style="color:#4ade80">Intent</span></td><td><span class="badge badge-ent">Enterprise ABM</span></td><td class="price-tag">Median $55K/yr (Vendr)</td><td><span class="strength-pill">Predictive AI</span><span class="strength-pill">Account scoring</span><span class="strength-pill">ABM</span></td><td style="color:var(--muted)">Price, 4–8 wk setup</td><td><span class="stars">★★★★★</span></td></tr>
+          <tr data-cat="intent"><td><div class="tool-name">Demandbase</div></td><td><span style="color:#4ade80">Intent</span></td><td><span class="badge badge-ent">Enterprise</span></td><td class="price-tag">Custom</td><td><span class="strength-pill">ABM platform</span><span class="strength-pill">Advertising</span></td><td style="color:var(--muted)">Complex, expensive</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="dialer"><td><div class="tool-name">Aircall</div></td><td><span style="color:var(--accent2)">Dialer</span></td><td><span class="badge badge-all">All sizes</span></td><td class="price-tag">$30/user/mo</td><td><span class="strength-pill">CRM integrations</span><span class="strength-pill">Analytics</span></td><td style="color:var(--muted)">No parallel dialing</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+          <tr data-cat="dialer"><td><div class="tool-name">Orum</div></td><td><span style="color:var(--accent2)">Dialer</span></td><td><span class="badge badge-mid">High-volume</span></td><td class="price-tag">Custom</td><td><span class="strength-pill">Parallel dialing</span><span class="strength-pill">AI coaching</span></td><td style="color:var(--muted)">Higher cost</td><td><span class="stars">★★★★★</span></td></tr>
+          <tr data-cat="linkedin"><td><div class="tool-name">Sales Navigator</div></td><td><span style="color:#f472b6">LinkedIn</span></td><td><span class="badge badge-all">All sizes</span></td><td class="price-tag">$99.99/user/mo</td><td><span class="strength-pill">Search filters</span><span class="strength-pill">Intent signals</span><span class="strength-pill">InMail</span></td><td style="color:var(--muted)">No sequencing</td><td><span class="stars">★★★★★</span></td></tr>
+          <tr data-cat="linkedin"><td><div class="tool-name">Dripify</div></td><td><span style="color:#f472b6">LinkedIn</span></td><td><span class="badge badge-smb">SMB</span></td><td class="price-tag">Custom</td><td><span class="strength-pill">LinkedIn + email auto</span><span class="strength-pill">AI personalization</span></td><td style="color:var(--muted)">LinkedIn ToS risk</td><td><span class="stars">★★★★</span><span style="color:var(--muted2)">★</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STACK BUILDER -->
+  <div id="stacks" class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Stack Builder</div>
+        <div class="section-subtitle">Recommended stacks by team size, with verified cost breakdowns and trade-off analysis.</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 24px;">
+      <div class="stack-size-btns">
+        <button class="size-btn active" onclick="showStack('startup', this)">Startup (1–5 SDRs)</button>
+        <button class="size-btn" onclick="showStack('growth', this)">Growth (5–20 SDRs)</button>
+        <button class="size-btn" onclick="showStack('scale', this)">Scale (50+ SDRs)</button>
+        <button class="size-btn" onclick="showStack('agentic', this)">AI-Native</button>
+      </div>
+    </div>
+    <div id="stack-startup" class="stack-layout">
+      <div class="stack-left">
+        <div class="stack-title">Startup Stack · 1–5 SDRs</div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>CRM</span><span style="color:var(--accent)">Core</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">HubSpot CRM (free)</span><span class="stack-tool-price">$0</span></div></div></div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>Prospecting + Engagement</span><span style="color:var(--accent)">Combined</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">Apollo.io (Basic)</span><span class="stack-tool-price">$49/user/mo</span></div></div></div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>LinkedIn</span><span style="color:var(--accent)">Essential</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">Sales Navigator (Core)</span><span class="stack-tool-price">$99.99/user/mo</span></div></div></div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>Scheduling</span><span style="color:var(--accent)">Optional</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">Calendly (free tier)</span><span class="stack-tool-price">$0</span></div></div></div>
+        <div class="total-bar"><div class="total-label">Total per SDR / month</div><div class="total-value">~$150</div><div class="total-note">$1,800/yr per SDR · Covers 80% of stack needs</div></div>
+      </div>
+      <div class="stack-right">
+        <div class="stack-title">Trade-off Analysis</div>
+        <div class="insight-row"><span class="insight-label">What you get</span><span class="win-badge win">High value</span></div>
+        <div class="insight-row"><span class="insight-label">Intent data</span><span class="win-badge risk">Not included</span></div>
+        <div class="insight-row"><span class="insight-label">Call analytics</span><span class="win-badge risk">Not included</span></div>
+        <div class="insight-row"><span class="insight-label">Apollo contacts</span><span class="win-badge win">275M+ database</span></div>
+        <div class="insight-row"><span class="insight-label">Setup time</span><span class="win-badge win">Under 1 day</span></div>
+        <div style="margin-top: 20px; padding: 16px; background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid var(--accent);">
+          <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">Verdict</div>
+          <div style="font-size: 12px; line-height: 1.7;">Apollo + HubSpot free + Sales Navigator covers 80% of what a full stack does at 20% of the cost. Right stack for seed–Series A teams validating ICP before investing in intent data and advanced tooling.</div>
+        </div>
+      </div>
+    </div>
+    <div id="stack-growth" class="stack-layout" style="display:none">
+      <div class="stack-left">
+        <div class="stack-title">Growth Stack · 5–20 SDRs</div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>CRM</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">HubSpot Sales Hub Pro</span><span class="stack-tool-price">$100/user/mo</span></div></div></div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>Prospecting</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">Apollo.io (Professional)</span><span class="stack-tool-price">$99/user/mo</span></div></div></div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>Engagement</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">Reply.io or Outreach</span><span class="stack-tool-price">$49–custom/user/mo</span></div></div></div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>LinkedIn</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">Sales Navigator (Advanced)</span><span class="stack-tool-price">$179.99/user/mo</span></div></div></div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>Conversation Intel</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">Gong (entry)</span><span class="stack-tool-price">~$133/user/mo + platform fee</span></div></div></div>
+        <div class="total-bar"><div class="total-label">Total per SDR / month</div><div class="total-value">~$550</div><div class="total-note">~$6,600/yr per SDR · Includes coaching layer</div></div>
+      </div>
+      <div class="stack-right">
+        <div class="stack-title">Trade-off Analysis</div>
+        <div class="insight-row"><span class="insight-label">Intent data</span><span class="win-badge risk">Not yet (add 6sense next)</span></div>
+        <div class="insight-row"><span class="insight-label">Call coaching</span><span class="win-badge win">Gong included</span></div>
+        <div class="insight-row"><span class="insight-label">Deliverability</span><span class="win-badge win">Apollo handles well</span></div>
+        <div class="insight-row"><span class="insight-label">Scaling headroom</span><span class="win-badge win">Ready to 50+ SDRs</span></div>
+        <div style="margin-top: 20px; padding: 16px; background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid var(--accent3);">
+          <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">Verdict</div>
+          <div style="font-size: 12px; line-height: 1.7;">This stack gives you data, sequences, and coaching. The natural next step is adding 6sense intent data when you have a clear ICP and need to lift conversion rates further.</div>
+        </div>
+      </div>
+    </div>
+    <div id="stack-scale" class="stack-layout" style="display:none">
+      <div class="stack-left">
+        <div class="stack-title">Scale Stack · 50+ SDRs</div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>CRM</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">Salesforce Enterprise</span><span class="stack-tool-price">$165/user/mo</span></div></div></div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>Data</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">ZoomInfo</span><span class="stack-tool-price">$14,995–50K+/yr flat</span></div></div></div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>Engagement</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">Outreach or Salesloft</span><span class="stack-tool-price">Custom enterprise</span></div></div></div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>Intent + ABM</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">6sense</span><span class="stack-tool-price">Median $55K/yr (Vendr)</span></div></div></div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>Conversation Intel</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">Gong</span><span class="stack-tool-price">$1,600/user/yr + platform fee</span></div></div></div>
+        <div class="total-bar"><div class="total-label">Total per SDR / year</div><div class="total-value">$15–25K</div><div class="total-note">Full enterprise stack · vs $139K+ for a human SDR³</div></div>
+      </div>
+      <div class="stack-right">
+        <div class="stack-title">Trade-off Analysis</div>
+        <div class="insight-row"><span class="insight-label">Data quality</span><span class="win-badge win">Best-in-class (ZoomInfo)</span></div>
+        <div class="insight-row"><span class="insight-label">Intent + ABM</span><span class="win-badge win">6sense full suite</span></div>
+        <div class="insight-row"><span class="insight-label">Forecasting</span><span class="win-badge win">Salesforce + Gong</span></div>
+        <div class="insight-row"><span class="insight-label">Stack complexity</span><span class="win-badge risk">High — needs RevOps</span></div>
+        <div style="margin-top: 20px; padding: 16px; background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid var(--accent2);">
+          <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">Verdict</div>
+          <div style="font-size: 12px; line-height: 1.7;">At this scale you're buying best-of-breed in every category. The stack pays for itself — but requires a dedicated RevOps function to manage integrations, tool hygiene, and consolidation opportunities.</div>
+        </div>
+      </div>
+    </div>
+    <div id="stack-agentic" class="stack-layout" style="display:none">
+      <div class="stack-left">
+        <div class="stack-title">AI-Native Stack · No Human SDRs</div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>CRM</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">HubSpot or Salesforce</span><span class="stack-tool-price">$0–165/user/mo</span></div></div></div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>AI SDR Platform (all-in-one)</span><span style="color:var(--accent)">Core</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">Artisan (Ava) / 11x / AiSDR</span><span class="stack-tool-price">$750–$3,000+/mo</span></div></div></div>
+        <div class="stack-tier"><div class="stack-tier-header"><span>Human oversight</span></div><div class="stack-tier-body"><div class="stack-tool-row"><span class="stack-tool-name">1× RevOps / AI manager</span><span class="stack-tool-price">Replaces 3–5 SDR salaries</span></div></div></div>
+        <div class="total-bar"><div class="total-label">Total monthly (replacing 3 SDRs)</div><div class="total-value">~$2K–4K/mo</div><div class="total-note">vs ~$35K+/mo for 3 human SDRs fully loaded³</div></div>
+      </div>
+      <div class="stack-right">
+        <div class="stack-title">Trade-off Analysis</div>
+        <div class="insight-row"><span class="insight-label">Cost vs human SDRs</span><span class="win-badge win">85%+ cost reduction</span></div>
+        <div class="insight-row"><span class="insight-label">Volume capacity</span><span class="win-badge win">1,000+ contacts/day (SuperAGI)</span></div>
+        <div class="insight-row"><span class="insight-label">Meeting to opp conversion</span><span class="win-badge risk">15% AI vs 25% human</span></div>
+        <div class="insight-row"><span class="insight-label">Relationship selling</span><span class="win-badge risk">Not suitable</span></div>
+        <div class="insight-row"><span class="insight-label">ICP clarity required</span><span class="win-badge risk">Must be well-defined</span></div>
+        <div style="margin-top: 20px; padding: 16px; background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid var(--green);">
+          <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">Verdict</div>
+          <div style="font-size: 12px; line-height: 1.7;">AI SDRs win on volume, cost, and consistency. Best for high-volume top-of-funnel with a well-defined ICP. Human SDRs still outperform on meeting-to-opportunity conversion (25% vs 15% — SuperAGI). Best model: AI for quantity, humans to close.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRENDS -->
+  <div id="trends" class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Key Trends 2025–2026</div>
+        <div class="section-subtitle">Forces reshaping the SDR tech landscape right now.</div>
+      </div>
+    </div>
+    <div class="trends-grid">
+      <div class="trend-card"><div class="trend-num">01</div><div class="trend-title"><span>AI SDRs</span> replacing human headcount</div><div class="trend-body">Autonomous AI agents (Artisan, 11x, AiSDR) handle entire top-of-funnel workflows. At $750–$3K/mo vs $139K+/yr fully loaded for a human SDR (The Bridge Group), the economics are forcing every team to evaluate. AI SDRs handle 1,000+ contacts/day vs 50–80 for a human rep (SuperAGI). However, AI converts meetings to opportunities at 15% vs 25% for humans — hybrid models are outperforming pure replacement.</div></div>
+      <div class="trend-card"><div class="trend-num">02</div><div class="trend-title"><span>Stack consolidation</span> from 12 tools to 3–4</div><div class="trend-body">The average SDR manages 12–15 tools costing $2K–5K/mo. The 2025–2026 trend is radical consolidation. All-in-one platforms like Apollo, Amplemarket, and Artisan replace 4–6 point solutions at a fraction of the cost. ZoomInfo faces pressure as mid-market teams find Apollo covers 80% of the use case at less than 10% of the price.</div></div>
+      <div class="trend-card"><div class="trend-num">03</div><div class="trend-title"><span>Signal-based</span> outreach replacing cold</div><div class="trend-body">Intent data is becoming standard. 6sense's median contract is $55K/yr (Vendr), but teams report dramatic conversion improvements. Key signals: content consumption, job changes, funding events, hiring patterns, competitor reviews. Outreach timed to buying signals converts significantly better than pure cold.</div></div>
+      <div class="trend-card"><div class="trend-num">04</div><div class="trend-title"><span>Deliverability</span> as a core competency</div><div class="trend-body">Gmail and Outlook tightening rules has made inbox placement a specialized skill. Domain warmup, inbox rotation, and sender reputation management are now table stakes. Tools like Instantly and SmartLead built entire platforms around this problem. Multi-channel engagement lifts response rates 287% vs single-channel (SalesSo.com 2025).</div></div>
+      <div class="trend-card"><div class="trend-num">05</div><div class="trend-title"><span>LinkedIn</span> becomes primary channel</div><div class="trend-body">Cold email saturation is pushing SDRs to LinkedIn. Sales Navigator's $180/mo Advanced tier now includes buyer intent signals. LinkedIn-first automation tools (Dripify, folkX) are gaining traction, though LinkedIn ToS risk remains a concern for aggressive automation at scale.</div></div>
+      <div class="trend-card"><div class="trend-num">06</div><div class="trend-title"><span>Gong pricing restructure</span> creates openings</div><div class="trend-body">In March 2025, Gong shifted to a modular pricing model — $1,600/user/yr + $5–50K platform fee. This 56% effective price increase is pushing mid-market teams to evaluate alternatives (Tropic.app procurement data). The conversation intelligence category is opening to competition from Fireflies, Chorus, and AI-native alternatives.</div></div>
+    </div>
+    <div style="border: 1px solid var(--border); background: var(--surface); padding: 28px; margin-top: 1px;">
+      <div style="font-family: Syne, sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 20px;">Competitive Winners & Losers</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border);">
+        <div style="background: var(--surface2); padding: 20px;">
+          <div style="font-size: 10px; color: var(--green); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 14px;">▲ Gaining</div>
+          <div class="insight-row"><span>Apollo.io</span><span style="color:var(--green);font-size:11px">Best value all-in-one</span></div>
+          <div class="insight-row"><span>Clay</span><span style="color:var(--green);font-size:11px">Ops + enrichment powerhouse</span></div>
+          <div class="insight-row"><span>Artisan / 11x / AiSDR</span><span style="color:var(--green);font-size:11px">AI SDR category leaders</span></div>
+          <div class="insight-row"><span>6sense</span><span style="color:var(--green);font-size:11px">Intent data standard</span></div>
+          <div class="insight-row"><span>Amplemarket</span><span style="color:var(--green);font-size:11px">Signal-led consolidation</span></div>
+        </div>
+        <div style="background: var(--surface2); padding: 20px;">
+          <div style="font-size: 10px; color: var(--red); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 14px;">▼ Under Pressure</div>
+          <div class="insight-row"><span>ZoomInfo</span><span style="color:var(--red);font-size:11px">Price vs Apollo alternatives</span></div>
+          <div class="insight-row"><span>Gong</span><span style="color:var(--red);font-size:11px">March 2025 pricing restructure</span></div>
+          <div class="insight-row"><span>Single-channel SEPs</span><span style="color:var(--red);font-size:11px">Multi-channel required</span></div>
+          <div class="insight-row"><span>Manual cold email</span><span style="color:var(--red);font-size:11px">Deliverability crisis</span></div>
+          <div class="insight-row"><span>Point-solution enrichment</span><span style="color:var(--red);font-size:11px">Clay + waterfall wins</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- SOURCES -->
+<div style="border-top: 1px solid var(--border); padding: 40px 48px; background: var(--surface);">
+  <div style="font-family: Syne, sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 8px;">Sources &amp; Research References</div>
+  <div style="color: var(--muted); font-size: 11px; margin-bottom: 28px;">All pricing, statistics, and market data were verified against primary and third-party sources before inclusion. Pricing reflects publicly reported or procurement-intelligence data as of Q1 2026 and varies by contract, team size, and negotiation. Where vendor pricing is not publicly listed, figures are sourced from procurement platforms (Vendr, Tropic), buyer communities (G2, Reddit), or verified third-party analyses. Tool ratings are aggregated from G2, Capterra, TrustRadius, and Vendr user reviews.</div>
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border);">
+
+    <div style="background: var(--surface2); padding: 22px;">
+      <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 14px;">Lead Response &amp; Inbound Statistics</div>
+      <div style="font-size: 11px; color: var(--muted); line-height: 2.3;">
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">MIT &amp; InsideSales.com Lead Response Management Study</span>Prof. James B. Oldroyd, MIT Sloan School of Management. 3-year study across 6 companies &mdash; 15,000+ web-generated leads, 100,000+ call attempts. Key finding: responding within 5 minutes makes a lead 21&times; more likely to qualify vs. waiting 30 minutes. First published 2007, updated 2012. <span style="color: var(--accent2);">leadresponsemanagement.org/lrm_study</span></div>
+        <div><span style="color: var(--text); display: block; margin-bottom: 3px;">InsideSales.com / XANT Response Audit (2022)</span>82,000+ ResponseAudit assessments across North America &amp; Europe. Average internet lead response time: 39 hours 22 minutes. 50% of leads receive no follow-up at all. <span style="color: var(--accent2);">insidesales.com/lead-response-management</span></div>
+      </div>
+    </div>
+
+    <div style="background: var(--surface2); padding: 22px;">
+      <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 14px;">ZoomInfo Pricing</div>
+      <div style="font-size: 11px; color: var(--muted); line-height: 2.3;">
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">UpLead ZoomInfo Pricing Guide (Updated Feb 2026)</span>Enterprise starts at $14,995/yr for 3 users. Elite plan $39,995/yr. Entirely quote-based &mdash; no public pricing. No individual licenses available. <span style="color: var(--accent2);">uplead.com/zoominfo-pricing</span></div>
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">FiftyFiveAndFive ZoomInfo Pricing Guide (Jul 2025)</span>Confirmed $15K starting price. Crowd-sourced buyer reports show $25K&ndash;$50K+ commonly paid in practice after negotiation. <span style="color: var(--accent2);">blog.fiftyfiveandfive.com/zoominfo-pricing-guide-2025</span></div>
+        <div><span style="color: var(--text); display: block; margin-bottom: 3px;">Lead411 ZoomInfo Pricing Analysis (Feb 2026)</span>Starting $15,000/yr for 3 users with 5,000 credits. Enterprise API from $50K/yr. <span style="color: var(--accent2);">lead411.com/zoominfo-pricing</span></div>
+      </div>
+    </div>
+
+    <div style="background: var(--surface2); padding: 22px;">
+      <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 14px;">Gong Pricing</div>
+      <div style="font-size: 11px; color: var(--muted); line-height: 2.3;">
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">Tropic.app Gong Pricing Intelligence (Jan 2026)</span>Based on $19B+ in software spend data across 26.96% of Tropic users running Gong. Gong Foundations: $1,600/user/yr + $50,000 annual platform fee (new March 2025 model). Previously $1,600/user/yr + $10K. Represents a 56% effective price increase over two years. <span style="color: var(--accent2);">tropicapp.io/glossary/gong-price</span></div>
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">tl;dv Gong Pricing Breakdown (Jan 2026)</span>Platform fee: $5,000/yr minimum (small teams) to $50,000+/yr (enterprise). Per-user list price: $1,600/yr; negotiated average ~$1,400. Mandatory onboarding: $7,500&ndash;$30,000 one-time. <span style="color: var(--accent2);">tldv.io/blog/gong-pricing</span></div>
+        <div><span style="color: var(--text); display: block; margin-bottom: 3px;">Vendr Gong Marketplace (Live Procurement Data)</span>Volume discounts: 25 users = $37,450 negotiated (25% off list); 100 users = $122,298 (28% off). <span style="color: var(--accent2);">vendr.com/marketplace/gong</span></div>
+      </div>
+    </div>
+
+    <div style="background: var(--surface2); padding: 22px;">
+      <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 14px;">Apollo.io &amp; 6sense Pricing</div>
+      <div style="font-size: 11px; color: var(--muted); line-height: 2.3;">
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">Apollo.io Official Pricing Page (Q1 2026)</span>Free tier available. Basic $49/user/mo. Professional $99/user/mo. Organization $149/user/mo. 275M+ contact database. <span style="color: var(--accent2);">apollo.io/pricing</span></div>
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">Vendr 6sense Transaction Data</span>Median annual contract: $55,211. Observed range: $20K&ndash;$130K+ depending on seat count and modules included (Intent, Orchestration, Advertising). <span style="color: var(--accent2);">vendr.com/marketplace/6sense</span></div>
+        <div><span style="color: var(--text); display: block; margin-bottom: 3px;">Salesmotion.io 6sense Pricing Analysis (Feb 2026)</span>Independent analysis confirming Vendr median contract value and enterprise price ceiling. <span style="color: var(--accent2);">salesmotion.io</span></div>
+      </div>
+    </div>
+
+    <div style="background: var(--surface2); padding: 22px;">
+      <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 14px;">Outreach.io Pricing</div>
+      <div style="font-size: 11px; color: var(--muted); line-height: 2.3;">
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">The CRO Report — Outreach Pricing 2026 (Feb 2026)</span>Based on G2 reviews, Reddit discussions, Vendr buyer reports, and direct buyer data from 1,298 executive sales postings. Outreach does not publish pricing; confirmed range is $100–$150/user/month. Appears in 65 of 1,298 VP Sales postings (5.0%) — second only to Salesforce at 180 mentions. <span style="color: var(--accent2);">thecroreport.com/blog/outreach-pricing-2026</span></div>
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">MarketBetter — Outreach.io Pricing Breakdown 2026 (Feb 2026)</span>50-user Engage deployment lists at ~$72,000/yr (~$120/user/month). Negotiated range: $65K–$85K at renewal. Implementation fees: $5,000–$25,000. Annual contract mandatory; monthly billing generally unavailable. <span style="color: var(--accent2);">marketbetter.ai/blog/outreach-pricing-breakdown-2026</span></div>
+        <div><span style="color: var(--text); display: block; margin-bottom: 3px;">Vendr Outreach Marketplace (Live Procurement Data)</span>50-user deployment: $72,000/yr list. 15–35% discounts typical at renewal. 65% of companies negotiate Data Sharing add-on to $0 on multi-year or 100+ user terms. <span style="color: var(--accent2);">vendr.com/marketplace/outreach</span></div>
+      </div>
+    </div>
+
+    <div style="background: var(--surface2); padding: 22px;">
+      <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 14px;">Stack Size, Cost & Consolidation Trend</div>
+      <div style="font-size: 11px; color: var(--muted); line-height: 2.3;">
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">MarketBetter — Complete SDR Tech Stack Guide 2026 (Feb 2026)</span>Average SDR team uses 12–15 tools daily. Total cost: $2,000–$5,000/SDR/month for full best-of-breed stack. 2026 trend is consolidation from 12 tools to 3–4. All-in-one platforms (Apollo, Amplemarket) replacing 4–6 point solutions. <span style="color: var(--accent2);">marketbetter.ai/blog/complete-sdr-tech-stack-guide-2026</span></div>
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">SalesHive — True Cost of an SDR (Dec 2025)</span>Benchmark: organizations average 8.3 tools, spending ~$187/rep/month ($2,244/yr) before heavy outbound requirements. Common outbound stack (data + SEP + Sales Navigator) exceeds $8,400/rep/year for core tools alone. <span style="color: var(--accent2);">saleshive.com/blog/true-cost-sdr-sales-development-rep</span></div>
+        <div><span style="color: var(--text); display: block; margin-bottom: 3px;">Predictable Revenue & PriceLevel — True Cost of SDR Tools (2024)</span>10-person team annual SDR tech stack cost: $36,120. 100-person team: $761,000/yr. Volume discounts decrease unit costs at scale. <span style="color: var(--accent2);">predictablerevenue.com/blog/the-true-cost-of-sdr-tools-and-software</span></div>
+      </div>
+    </div>
+
+    <div style="background: var(--surface2); padding: 22px;">
+      <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 14px;">AI SDR vs Human SDR Performance</div>
+      <div style="font-size: 11px; color: var(--muted); line-height: 2.3;">
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">SalesSo — SDR Productivity Statistics 2025 (Oct 2025)</span>AI adoption in sales teams grew from 39% to 81% in two years. Companies using AI-powered sales tools report 46% productivity increases. 75% of sales teams expected to use AI tools by end of 2025. Benchmark: 15 meetings booked/month for the average SDR. <span style="color: var(--accent2);">salesso.com/blog/sdr-productivity-statistics</span></div>
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">SalesSo — Outbound SDR Statistics 2026 (Oct 2025)</span>Industry benchmark: 15 meetings booked/month, 80% show rate = 12 held meetings. Top performers: 20–25/month. Average cold email reply rate: 5.1% (down from ~7% prior year). Cold call connect rate: 3–10%. Previously 1 SDR per 3–4 AEs; tightening to 1 per 2–3 AEs. <span style="color: var(--accent2);">salesso.com/blog/outbound-sdr-statistics</span></div>
+        <div><span style="color: var(--text); display: block; margin-bottom: 3px;">SuperAGI — AI vs Human SDR Comparative Analysis</span>AI SDR volume: 1,000+ contacts/day vs 50–80 for a human rep. Meeting-to-opportunity conversion: 15% AI vs 25% human. Best model: AI for quantity at top of funnel, humans to qualify and close. <span style="color: var(--accent2);">superagi.com</span></div>
+      </div>
+    </div>
+
+    <div style="background: var(--surface2); padding: 22px;">
+      <div style="font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 14px;">Primary Research &amp; Aggregated Ratings</div>
+      <div style="font-size: 11px; color: var(--muted); line-height: 2.3;">
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">Job Description Primary Analysis (March 2026)</span>Direct review of 6 live SDR postings from Israeli high-tech SaaS companies: Monday.com, Cato Networks, Panaya, Tricentis, Atera, Semperis. Used to identify required tools, skills, and inbound/outbound motion preferences cited by employers.</div>
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">SDR Meeting Benchmarks &mdash; TamToTarget.com (2026)</span>Inbound conversion rate: 15&ndash;25% MQL to meeting. Outbound: 1&ndash;3%. Inbound SDRs average 20&ndash;25 meetings/mo; outbound SDRs 12&ndash;15/mo.</div>
+        <div style="margin-bottom: 12px;"><span style="color: var(--text); display: block; margin-bottom: 3px;">Optifai Pipeline Study 2026 (N=939 B2B SaaS companies)</span>Cold call connect rate: 3&ndash;10%. Outbound SDR daily activity benchmarks across Q1&ndash;Q3 2025.</div>
+        <div><span style="color: var(--text); display: block; margin-bottom: 3px;">Tool Star Ratings</span>Aggregated from G2, Capterra, TrustRadius, and Vendr user review data. Ratings represent cross-platform consensus, not a single source.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">
+  <span>SDR Tech Stack · Competitive Landscape 2025–2026</span>
+  <span>Research compiled March 2026 · Built with Claude AI</span>
+</div>
+
+<script>
+  function showSection(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (btn && btn.classList) btn.classList.add('active');
+  }
+  let activeCategory = 'all';
+  function filterCategory(cat, btn) {
+    activeCategory = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterTable();
+  }
+  function filterTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('#toolsTable tbody tr').forEach(row => {
+      const catMatch = activeCategory === 'all' || row.dataset.cat === activeCategory;
+      const textMatch = row.textContent.toLowerCase().includes(search);
+      row.classList.toggle('hidden', !(catMatch && textMatch));
+    });
+  }
+  function showStack(id, btn) {
+    document.querySelectorAll('[id^="stack-"]').forEach(s => s.style.display = 'none');
+    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('stack-' + id).style.display = 'grid';
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
